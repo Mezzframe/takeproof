@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Secrets: never commit these
+.env
+.env.*
+*.pem
+*.key
+
+# Output of a local run
+results/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
