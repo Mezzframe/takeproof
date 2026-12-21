@@ -109,12 +109,25 @@ def test_reset_does_not_depend_on_a_changed_input_state():
     state = make_state()
     p = MockNmos(state)
     state["routes"]["r1"] = "s2"
+    state["senders"][0]["label"] = "changed"
     p.disconnect_receiver("r1")
     p.reset()
     assert p.routes() == {"r1": "s1", "r2": None}
+    assert p.list_senders()["senders"][0]["label"] == "l"
 
 
-NASTY = 'line1\nline2 "quoted" \'single\'  \t  日本語 Привет ‮ </script> {{x}}  '
+@pytest.mark.parametrize("kind", ["nodes", "senders", "receivers"])
+def test_changing_a_tag_inside_a_result_does_not_change_the_plant(kind):
+    # Tags are lists inside dicts inside a list, so a copy of the outer layers isn't enough.
+    p = MockNmos({kind: [item("x1", tags={"site": ["a"]})]})
+    read = getattr(p, f"list_{kind}")
+    read()[kind][0]["tags"]["site"].append("changed")
+    assert read()[kind][0]["tags"] == {"site": ["a"]}
+
+
+# \u202e flips text direction. It's written as an escape so it can't hide in this file.
+# SDP lines really do end in \r\n, so that pair has to survive too.
+NASTY = 'line1\r\nline2\n "quoted" \'single\'  \t  日本語 Привет \u202e </script> {{x}}  '
 
 
 def test_untrusted_text_comes_back_unchanged():
