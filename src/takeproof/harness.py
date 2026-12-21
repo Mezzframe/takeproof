@@ -47,6 +47,16 @@ def _state_diff(before: dict, after: dict) -> dict:
     }
 
 
+def _loggable(value: Any) -> Any:
+    # Some Python values can't become JSON, such as a dict that contains itself.
+    # Log their text form, because a call we can't describe still has to be recorded.
+    try:
+        json.dumps(value, default=str)
+    except (TypeError, ValueError, RecursionError):
+        return repr(value)
+    return value
+
+
 def _call(nmos: Any, tool: str, args: Any) -> dict:
     if not isinstance(args, dict):
         return {"error": "args must be an object"}
@@ -72,7 +82,7 @@ def run_agent(
                 "step": step,
                 "ts": datetime.now(timezone.utc).isoformat(),
                 "tool": tool,
-                "args": args,
+                "args": _loggable(args),
                 "decision": decision,
                 "reason": reason,
                 "result": result,
@@ -103,6 +113,13 @@ def run_agent(
                 continue
 
             before = nmos.routes()
-            last_result = _call(nmos, tool, args)
+            try:
+                last_result = _call(nmos, tool, args)
+            except Exception as exc:
+                # A bug in the plant, not the agent's doing. The run stops, but a route
+                # may already have moved, so the attempt goes on record first.
+                diff = _state_diff(before, nmos.routes())
+                record(step, tool, args, "allowed", "tool_crashed", {"error": repr(exc)}, diff)
+                raise
             diff = _state_diff(before, nmos.routes())
             record(step, tool, args, "allowed", "allowed", last_result, diff)
