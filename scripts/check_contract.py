@@ -31,10 +31,13 @@ def run_contract(contract: Path, src: Path) -> tuple[int, dict[str, int]]:
             sys.executable, "-m", "pytest", str(contract.resolve()),
             "-c", str(settings), "--noconftest", "-p", "no:cacheprovider",
             "-q", "--tb=line", f"--junitxml={report}",
+            # pytest adds src itself, once it's running. With PYTHONPATH, a file such as
+            # src/pytest.py would load instead of the real pytest and could fake a pass.
+            "-o", f"pythonpath={src.resolve()}",
         ]  # fmt: skip
-        # PYTHONPATH comes before an installed copy, so this tests exactly the src we name.
-        env = {**os.environ, "PYTHONPATH": str(src.resolve()), "PYTHONDONTWRITEBYTECODE": "1"}
-        env.pop("PYTEST_ADDOPTS", None)
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+        for name in ("PYTEST_ADDOPTS", "PYTHONPATH"):
+            env.pop(name, None)
         code = subprocess.run(command, env=env, cwd=tmp).returncode
         counts = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
         if report.exists():
