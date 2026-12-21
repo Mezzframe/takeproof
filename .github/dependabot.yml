@@ -1,0 +1,10 @@
+# Opens one grouped PR a week when a pinned action has a new version. Mark merges it.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

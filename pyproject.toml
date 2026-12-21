@@ -1,0 +1,36 @@
+# What the package is, how to build it, and how to test it.
+
+[project]
+name = "takeproof"
+dynamic = ["version"]   # one place to bump: src/takeproof/__init__.py
+description = "An agent safety benchmark for NMOS control planes."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+authors = [{ name = "Mezzframe" }]
+dependencies = []       # none on purpose: standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.urls]
+Homepage = "https://mezzframe.ai"
+Repository = "https://github.com/Mezzframe/takeproof"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/takeproof/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/takeproof"]
+
+[tool.pytest.ini_options]
+# Only tests/. A contract under contracts/ fails until its work order merges, so
+# collecting it here would keep main red. contracts.yml runs those instead.
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+xfail_strict = true

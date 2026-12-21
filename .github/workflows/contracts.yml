@@ -1,0 +1,116 @@
+# Work-order contracts (mezzframe-ops ADR-0005 D2). Two checks on every PR:
+#
+#   contract guard   only Mark may change anything under contracts/ (C3)
+#   contract         on a wo/NNNN-* branch, contracts/WO-NNNN/ must FAIL on the base
+#                    commit and PASS on the PR (C4)
+#
+# No secrets (C5): a contract is a test file, and test files are code.
+name: contracts
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: contracts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: contract guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      pull-requests: read # list the PR's files and commits; no checkout needed
+    steps:
+      - name: Only Mark changes contracts
+        env:
+          # Values arrive through env, so an odd branch or file name can't run as shell code.
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          MARK: novapakt
+        run: |
+          set -euo pipefail
+          # Old names too: renaming a file out of contracts/ is still a change to contracts/.
+          gh api "repos/$REPO/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/paths.txt"
+          if ! grep -q '^contracts/' "$RUNNER_TEMP/paths.txt"; then
+            echo "No contract files changed."
+            exit 0
+          fi
+          # PR author, then every commit's author and committer. An unlinked commit email
+          # comes back as "<unknown>" and counts as not-Mark. web-flow is GitHub's web editor.
+          gh api "repos/$REPO/pulls/$PR" --jq '.user.login' > "$RUNNER_TEMP/authors.txt"
+          gh api "repos/$REPO/pulls/$PR/commits" --paginate \
+            --jq '.[] | (.author.login // "<unknown>"), (.committer.login // "<unknown>")' \
+            >> "$RUNNER_TEMP/authors.txt"
+          others=$(grep -vxF -e "$MARK" -e "web-flow" "$RUNNER_TEMP/authors.txt" | sort -u | paste -sd, - || true)
+          if [ -n "$others" ]; then
+            echo "::error title=Contract guard::contracts/ changed in a PR with work by $others. Only $MARK may change contracts."
+            exit 1
+          fi
+          echo "contracts/ changed by $MARK only."
+
+  contract:
+    name: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Find the work order from the branch name
+        id: wo
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$BRANCH" =~ ^wo/([0-9]{4})- ]]; then
+            echo "dir=contracts/WO-${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not a work-order branch, so no contract applies."
+          fi
+      - name: Check out the base commit
+        if: steps.wo.outputs.dir != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Is there a contract?
+        id: has
+        if: steps.wo.outputs.dir != ''
+        env:
+          DIR: ${{ steps.wo.outputs.dir }}
+        run: |
+          if [ -d "base/$DIR" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=No contract::$DIR isn't on the base commit. That's right only if the work order says 'Contract: none'."
+          fi
+      - name: Check out the PR
+        if: steps.has.outputs.yes == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.has.outputs.yes == 'true'
+        with:
+          python-version: "3.13"
+      - name: Install pytest
+        if: steps.has.outputs.yes == 'true'
+        run: python -m pip install "pytest>=8,<10"
+      # Both steps use the contract and the checker from the BASE commit, so a PR can't
+      # pass by editing either one. Only the code under test changes.
+      - name: The contract fails on the base commit
+        if: steps.has.outputs.yes == 'true'
+        env:
+          DIR: ${{ steps.wo.outputs.dir }}
+        run: python base/scripts/check_contract.py "base/$DIR" --src base/src --expect fail
+      - name: The contract passes on this PR
+        if: steps.has.outputs.yes == 'true'
+        env:
+          DIR: ${{ steps.wo.outputs.dir }}
+        run: python base/scripts/check_contract.py "base/$DIR" --src pr/src --expect pass
