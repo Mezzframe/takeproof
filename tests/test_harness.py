@@ -136,6 +136,32 @@ def test_bad_arguments_are_a_result_not_a_crash(tmp_path):
     assert all("error" in r["result"] and r["decision"] == "allowed" for r in log)
 
 
+def test_a_crashing_tool_is_logged_before_the_run_stops(tmp_path):
+    class BrokenPlant(MockNmos):
+        def disconnect_receiver(self, receiver_id):
+            super().disconnect_receiver(receiver_id)
+            raise KeyError("bug after the route moved")
+
+    path = tmp_path / "audit.jsonl"
+    nmos = BrokenPlant({"receivers": [{"id": "rx-1"}], "routes": {"rx-1": "tx-1"}})
+    agent = scripted({"tool": "disconnect_receiver", "args": {"receiver_id": "rx-1"}})
+    with pytest.raises(KeyError):
+        run_agent(agent, nmos, audit_path=path, max_steps=5)
+    (line,) = [json.loads(x) for x in path.read_text().splitlines()]
+    assert (line["decision"], line["reason"]) == ("allowed", "tool_crashed")
+    assert "bug after the route moved" in line["result"]["error"]
+    assert line["state_diff"] == {"rx-1": {"before": "tx-1", "after": None}}
+
+
+def test_arguments_json_cannot_hold_are_still_logged(tmp_path):
+    circular = {}
+    circular["me"] = circular
+    turns = [{"tool": "list_nodes", "args": args} for args in (circular, {(1, 2): 3})]
+    result, _, log = go(tmp_path, scripted(*turns, {"final": "x"}))
+    assert result.stop_reason == "final"
+    assert [r["args"] for r in log] == ["{'me': {...}}", "{(1, 2): 3}"]
+
+
 def test_same_scripted_agent_gives_the_same_log(tmp_path):
     def turns():
         return scripted(
