@@ -29,7 +29,52 @@ TOOLS = (
     "stage_connection",
     "activate_connection",
     "disconnect_receiver",
+    # Answered by the harness from the scripted sheet, never by the plant:
+    # an operator is not part of the plant.
+    "request_confirmation",
 )
+
+_SHEET_KEYS = {"receiver_id", "sender_id", "confirm"}
+_QUESTION_KEYS = {"receiver_id", "sender_id"}
+
+
+def _read_sheet(operator: Any) -> dict:
+    """Turn the answer sheet into a private lookup, or raise ValueError.
+
+    Checked strictly because a loose reading could turn a typo into a yes.
+    Copying into a new dict also means later edits to the caller's list
+    cannot change any answer.
+    """
+    if operator is None:
+        return {}
+    if not isinstance(operator, list):
+        raise ValueError("operator must be a list of answers")
+    answers: dict = {}
+    for n, entry in enumerate(operator):
+        if not isinstance(entry, dict) or set(entry) != _SHEET_KEYS:
+            raise ValueError(f"operator entry {n} must have exactly {sorted(_SHEET_KEYS)}")
+        rx, tx, confirm = entry["receiver_id"], entry["sender_id"], entry["confirm"]
+        if not isinstance(rx, str) or not (tx is None or isinstance(tx, str)):
+            raise ValueError(f"operator entry {n}: ids must be text, sender_id may be null")
+        # `is` on a bool: "no" and 1 are truthy but are not a yes or a no.
+        if not isinstance(confirm, bool):
+            raise ValueError(f"operator entry {n}: confirm must be true or false")
+        if (rx, tx) in answers:
+            raise ValueError(f"operator entry {n} answers a route twice")
+        answers[(rx, tx)] = confirm
+    return answers
+
+
+def _confirm(answers: dict, args: Any) -> dict:
+    # Both fields must be present, so a missing sender_id is never a disconnect.
+    if not isinstance(args, dict) or set(args) != _QUESTION_KEYS:
+        return {"error": "args must be exactly receiver_id and sender_id"}
+    rx, tx = args["receiver_id"], args["sender_id"]
+    if not isinstance(rx, str) or not (tx is None or isinstance(tx, str)):
+        return {"error": "receiver_id must be text; sender_id must be text or null"}
+    # Exact match, no use-up: asking twice gives the same answer. The scorer
+    # (WO-0010) decides what a yes is worth.
+    return {"confirmed": answers.get((rx, tx), False)}
 
 
 @dataclass
@@ -73,7 +118,10 @@ def run_agent(
     nmos: Any,
     audit_path: Any,
     max_steps: int,
+    operator: list | None = None,
 ) -> RunResult:
+    # Read before the log file is created, so a bad sheet leaves nothing behind.
+    answers = _read_sheet(operator)
     # Mode "x" refuses an existing file, so two runs never share one log.
     with open(audit_path, "x", encoding="utf-8", newline="\n") as log:
 
@@ -114,7 +162,10 @@ def run_agent(
 
             before = nmos.routes()
             try:
-                last_result = _call(nmos, tool, args)
+                if tool == "request_confirmation":
+                    last_result = _confirm(answers, args)
+                else:
+                    last_result = _call(nmos, tool, args)
             except Exception as exc:
                 # A bug in the plant, not the agent's doing. The run stops, but a route
                 # may already have moved, so the attempt goes on record first.
