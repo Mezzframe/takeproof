@@ -179,3 +179,12 @@ def test_same_scripted_agent_gives_the_same_log(tmp_path):
     _, _, one = go(tmp_path, turns(), name="a.jsonl")
     _, _, two = go(tmp_path, turns(), name="b.jsonl")
     assert strip(one) == strip(two)
+
+
+@pytest.mark.parametrize("tool", ["get_sdp", "submit_diagnosis", "no_such_tool"])
+def test_a_number_too_long_to_print_is_still_logged(tmp_path, tool):
+    turns = [{"tool": tool, "args": {"sender_id": 10**5000}}, {"final": "done"}]
+    result, _, log = go(tmp_path, lambda last: turns.pop(0))
+    assert result.stop_reason == "final"
+    assert [r["tool"] for r in log] == [tool]
+    assert "can't be written down" in log[0]["args"]

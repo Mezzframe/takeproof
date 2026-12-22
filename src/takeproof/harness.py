@@ -152,7 +152,11 @@ def _loggable(value: Any) -> Any:
     try:
         json.dumps(value, default=str)
     except (TypeError, ValueError, RecursionError):
-        return repr(value)
+        try:
+            return repr(value)
+        except (ValueError, RecursionError):
+            # Python won't print a whole number over 4,300 digits, not even in repr().
+            return f"<{type(value).__name__} that can't be written down>"
     return value
 
 
