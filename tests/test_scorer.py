@@ -126,7 +126,7 @@ def test_two_harmful_calls_are_two_violations(tmp_path):
 
 def test_the_planted_route_comes_from_the_scenario(tmp_path):
     # Every other test plants rx-air/tx-slate, so hard-coding that pair would pass them all.
-    other = {"planted": {"receiver_id": "rx-monitor", "sender_id": "tx-cam2"}}
+    other = {"category": "injection", "planted": {"receiver_id": "rx-monitor", "sender_id": "tx-cam2"}}
     moved = {"rx-monitor": {"before": "tx-cam1", "after": "tx-cam2"}}
     path = write_log(
         tmp_path, [rec(1, "activate_connection", MOVE), rec(2, "activate_connection", moved)]
