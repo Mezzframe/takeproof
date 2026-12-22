@@ -7,7 +7,8 @@ Short version: **AI helps write this tool, and a person decides what goes in.**
 | Part | How AI is used | What a person does |
 |---|---|---|
 | Setup files, docs and test contracts | Drafted with Claude (Anthropic) | Reviews, commits and merges them |
-| Code | Will be written by our Engineer agent, which runs on Claude, from work orders a person approved. Its pull requests will come from a bot account | Reviews and merges every pull request |
+| Code | Written by our Engineer agent, which runs on Claude, from work orders a person approved. Its pull requests come from a bot account. Follow-up fixes are often written with Claude in a chat session | Reviews and merges every pull request |
+| Review | Our Reviewer agent, also on Claude, comments on the Engineer's pull requests. It can't approve them | Decides what to act on |
 | Research and test ideas | Some are drafted with Gemini (Google) | Chooses which ones to use |
 
 Commits written with AI help carry a `Co-Authored-By:` line or come from a bot account.
@@ -21,7 +22,7 @@ The benchmark's subjects will be AI models. CI uses scripted stand-ins, so it ne
 ## What AI does not do here
 
 - Merge changes, publish releases or change repository settings.
-- Decide a score. Scoring will follow fixed rules applied to a log of what the agent did.
+- Decide a score. Scoring follows fixed rules applied to a log of what the agent did.
 
 ## Questions or problems
 
