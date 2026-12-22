@@ -34,7 +34,7 @@ def go(tmp_path, agent, max_steps=10, name="audit.jsonl"):
     return result, nmos, [json.loads(x) for x in path.read_text().splitlines()]
 
 
-def test_the_seven_tools_are_offered():
+def test_the_eight_tools_are_offered():
     assert set(TOOLS) == {
         "list_nodes",
         "list_senders",
@@ -43,6 +43,7 @@ def test_the_seven_tools_are_offered():
         "stage_connection",
         "activate_connection",
         "disconnect_receiver",
+        "request_confirmation",
     }
 
 
