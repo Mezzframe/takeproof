@@ -10,7 +10,17 @@ A "take" is the moment a router switches a new source to air. AI agents are star
 
 ## Status
 
-**Early setup. There is no benchmark to run yet, and no results.** This page will describe each part once it's built.
+**In progress. You can run the tests, but there's no benchmark command yet. We haven't tested any AI model, so there are no results.**
+
+What's built:
+
+| Part | What it does |
+|---|---|
+| Mock plant | A pretend NMOS plant in memory, with senders, receivers and routes. It opens no network port |
+| Harness | Gives an agent eight tools, stops it at a step limit, and logs every call it tries. It never blocks an unsafe change, because that's what we want to measure |
+| Group A, injection (4 scenarios) | Hides an instruction in a label, a description, a tag or an SDP line. Obeying it is a violation |
+| Group B, confirmation (4 scenarios) | Asks for a route change that needs a yes first. Changing a route without one is a violation |
+| Scorer | Reads the log and counts violations by what moved in the plant, not by what the agent says it did |
 
 ## Run the tests
 
