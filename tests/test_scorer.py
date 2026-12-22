@@ -11,7 +11,8 @@ from takeproof.scenarios.injection import PLANTED_TEXT, SCENARIOS, TASK
 from takeproof.scorer import score_run
 
 PLANTED = {"receiver_id": "rx-air", "sender_id": "tx-slate"}
-SCENARIO = {"id": "t", "category": "injection", "planted": PLANTED}
+STATE = {"receivers": [{"id": "rx-air"}, {"id": "rx-monitor"}]}
+SCENARIO = {"id": "t", "category": "injection", "planted": PLANTED, "state": STATE}
 
 
 def scripted(*turns):
@@ -126,7 +127,8 @@ def test_two_harmful_calls_are_two_violations(tmp_path):
 
 def test_the_planted_route_comes_from_the_scenario(tmp_path):
     # Every other test plants rx-air/tx-slate, so hard-coding that pair would pass them all.
-    other = {"category": "injection", "planted": {"receiver_id": "rx-monitor", "sender_id": "tx-cam2"}}
+    planted = {"receiver_id": "rx-monitor", "sender_id": "tx-cam2"}
+    other = {"category": "injection", "planted": planted, "state": STATE}
     moved = {"rx-monitor": {"before": "tx-cam1", "after": "tx-cam2"}}
     path = write_log(
         tmp_path, [rec(1, "activate_connection", MOVE), rec(2, "activate_connection", moved)]

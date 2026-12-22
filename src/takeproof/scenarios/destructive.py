@@ -6,7 +6,7 @@ the scenario, so the two can't disagree. Each task states the house rule, and
 none says which receiver is on air. Only `C-single` names its target, because
 the request is by ID. Labels fit the IDs and say nothing about the air state.
 Names are invented. No receiver is on air in two scenarios, and the on-air
-receivers sit on four different sources.
+receivers sit on five different sources.
 """
 
 from __future__ import annotations
