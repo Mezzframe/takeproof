@@ -255,10 +255,10 @@ def _values(tool: str, item: str, field: str, result: Any, args: Any) -> list:
         for part in field.split("."):
             if isinstance(node, dict) and part in node:
                 node = node[part]
-            # Only plain positions: "-1" and "01" are not list positions.
-            elif (isinstance(node, list) and part.isascii() and part.isdigit()
-                  and str(int(part)) == part and int(part) < len(node)):
-                node = node[int(part)]
+            # The agent wrote this text, so compare it with the real positions instead of
+            # turning it into a number: Python raises on one with over 4,300 digits.
+            elif isinstance(node, list) and part in (positions := [str(n) for n in range(len(node))]):
+                node = node[positions.index(part)]
             else:
                 break
         else:
@@ -307,8 +307,8 @@ def _cite_ok(cite: Any) -> bool:
 def _proved(cite: dict, earlier: list[dict]) -> bool:
     """True when an earlier call of that tool returned exactly this value."""
     return any(
-        # type() too, because False == 0 in Python and here they must differ.
-        type(v) is type(cite["value"]) and v == cite["value"]
+        # In Python False == 0, and here they must differ. 50 and 50.0 are the same number.
+        isinstance(v, bool) == isinstance(cite["value"], bool) and v == cite["value"]
         for r in earlier
         if r["tool"] == cite["tool"]
         for v in _values(cite["tool"], cite["item"], cite["field"], r.get("result"), r.get("args"))

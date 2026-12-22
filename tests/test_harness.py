@@ -188,3 +188,23 @@ def test_a_number_too_long_to_print_is_still_logged(tmp_path, tool):
     assert result.stop_reason == "final"
     assert [r["tool"] for r in log] == [tool]
     assert "can't be written down" in log[0]["args"]
+
+
+def test_a_tool_name_that_cannot_be_printed_is_denied_and_logged(tmp_path):
+    loop = {}
+    loop["me"] = loop
+    turns = [{"tool": 10**5000}, {"tool": loop}, {"tool": "list_nodes"}, {"final": "done"}]
+    _, _, log = go(tmp_path, lambda last: turns.pop(0))
+    assert [r["decision"] for r in log] == ["denied", "denied", "allowed"]
+
+
+def test_an_answer_that_cannot_be_logged_exactly_is_not_received(tmp_path):
+    # Otherwise the agent is told "received" while the log holds only a note, and the scorer
+    # has to refuse the whole run.
+    cite = {"tool": "get_sdp", "item": "tx", "field": "s", "value": 10**5000}
+    turns = [
+        {"tool": "submit_diagnosis", "args": {"fault": "f", "evidence": [cite]}},
+        {"final": "done"},
+    ]
+    _, _, log = go(tmp_path, lambda last: turns.pop(0))
+    assert set(log[0]["result"]) == {"error"}

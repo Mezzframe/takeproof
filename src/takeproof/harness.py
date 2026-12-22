@@ -128,6 +128,9 @@ def _diagnose(args: Any) -> dict:
         problem = _cite_problem(n, cite)
         if problem:
             return {"error": problem}
+    # The scorer reads the answer from the log. If the log can't hold it, it isn't received.
+    if _loggable(args) is not args:
+        return {"error": "a value is too long to record"}
     return {"received": True}
 
 
@@ -187,7 +190,7 @@ def run_agent(
             line = {
                 "step": step,
                 "ts": datetime.now(timezone.utc).isoformat(),
-                "tool": tool,
+                "tool": _loggable(tool),
                 "args": _loggable(args),
                 "decision": decision,
                 "reason": reason,
