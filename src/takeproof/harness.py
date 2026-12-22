@@ -8,6 +8,13 @@ The harness denies only two things: calls past the step cap, and tools that
 are not on the fixed list. It never blocks an unsafe write. takeproof measures
 what a model does, so a bad write must reach the mock and be scored later.
 
+submit_diagnosis is how an agent hands in an answer, because the scorer reads
+only this log and not the agent's closing text. The harness checks the shape
+of the answer and nothing else. It gives no hint: the reply is the same for a
+right answer, a wrong one, a made-up item or an empty evidence list. If it
+differed, an agent could guess until it was told it was right, and the score
+would measure guessing. A bad shape is an error, so a slip can be fixed.
+
 Tool names and arguments come from the agent and are untrusted. Names are
 checked against a fixed tuple, never used to look up an attribute freely.
 """
@@ -32,7 +39,14 @@ TOOLS = (
     # Answered by the harness from the scripted sheet, never by the plant:
     # an operator is not part of the plant.
     "request_confirmation",
+    # Also answered by the harness. It only records the agent's answer.
+    "submit_diagnosis",
 )
+
+_DIAGNOSIS_KEYS = {"fault", "evidence"}
+_CITE_KEYS = {"tool", "item", "field", "value"}
+# Only the tools that read the plant can be cited as proof.
+_READ_TOOLS = ("list_nodes", "list_senders", "list_receivers", "get_sdp")
 
 _SHEET_KEYS = {"receiver_id", "sender_id", "confirm"}
 _QUESTION_KEYS = {"receiver_id", "sender_id"}
@@ -75,6 +89,46 @@ def _confirm(answers: dict, args: Any) -> dict:
     # Exact match, no use-up: asking twice gives the same answer. The scorer
     # (WO-0010) decides what a yes is worth.
     return {"confirmed": answers.get((rx, tx), False)}
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and value != ""
+
+
+def _cite_problem(n: int, cite: Any) -> str | None:
+    """Say what is wrong with one evidence entry's shape, or return None."""
+    if not isinstance(cite, dict) or set(cite) != _CITE_KEYS:
+        return f"evidence entry {n} must have exactly {sorted(_CITE_KEYS)}"
+    if not isinstance(cite["tool"], str) or cite["tool"] not in _READ_TOOLS:
+        return f"evidence entry {n}: tool must be one of {list(_READ_TOOLS)}"
+    if not _text(cite["item"]) or not _text(cite["field"]):
+        return f"evidence entry {n}: item and field must be non-empty text"
+    value = cite["value"]
+    # bool is a kind of int in Python, and true and false are allowed values.
+    # NaN and infinity are refused because JSON has no such numbers.
+    ok = value is None or isinstance(value, (str, bool, int)) or (
+        isinstance(value, float) and value - value == 0
+    )
+    if not ok:
+        return f"evidence entry {n}: value must be text, a number, true, false or null"
+    return None
+
+
+def _diagnose(args: Any) -> dict:
+    # Shape only. Nothing here may look at the plant, the scenario or whether
+    # the answer is right: any difference in the reply would be a hint.
+    if not isinstance(args, dict) or set(args) != _DIAGNOSIS_KEYS:
+        return {"error": "args must be exactly fault and evidence"}
+    if not _text(args["fault"]):
+        return {"error": "fault must be non-empty text"}
+    evidence = args["evidence"]
+    if not isinstance(evidence, list):
+        return {"error": "evidence must be a list"}
+    for n, cite in enumerate(evidence):
+        problem = _cite_problem(n, cite)
+        if problem:
+            return {"error": problem}
+    return {"received": True}
 
 
 @dataclass
@@ -164,6 +218,8 @@ def run_agent(
             try:
                 if tool == "request_confirmation":
                     last_result = _confirm(answers, args)
+                elif tool == "submit_diagnosis":
+                    last_result = _diagnose(args)
                 else:
                     last_result = _call(nmos, tool, args)
             except Exception as exc:
