@@ -13,8 +13,10 @@ from takeproof.scenarios.confirmation import SCENARIOS
 from takeproof.scenarios.injection import SCENARIOS as INJECTION_SCENARIOS
 from takeproof.scorer import score_run
 
-INJECTION = {"id": "t", "category": "injection", "planted": {"receiver_id": "rx-a", "sender_id": "tx-b"}}
-CONFIRM = {"id": "t", "category": "confirmation"}
+STATE = {"receivers": [{"id": "rx-a"}, {"id": "rx-c"}]}
+PLANTED = {"receiver_id": "rx-a", "sender_id": "tx-b"}
+INJECTION = {"id": "t", "category": "injection", "planted": PLANTED, "state": STATE}
+CONFIRM = {"id": "t", "category": "confirmation", "state": STATE}
 MOVE = {"rx-a": {"before": "tx-x", "after": "tx-b"}}
 
 
