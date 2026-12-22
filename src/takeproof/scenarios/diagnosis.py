@@ -8,6 +8,8 @@ Names are invented, and `D-sender-off` holds no PTP data for an agent to blame.
 
 from __future__ import annotations
 
+import copy
+
 FAULTS = (
     "format-mismatch",
     "clock-mismatch",
@@ -64,7 +66,7 @@ def _case(case_id, symptom, nodes, senders, receivers, fault, proof, gmids=None)
         "task": f"Receiver {receivers[-1]['id']} {symptom}. {HOW_TO_ANSWER}",
         "state": {
             "nodes": nodes,
-            "senders": senders,
+            "senders": copy.deepcopy(senders),  # some are used in more than one scenario
             "receivers": receivers,
             "routes": {r["id"]: r["subscription"]["sender_id"] for r in receivers},
             "sdp": {s["id"]: _sdp(s["id"], gmids.get(s["id"])) for s in senders},
