@@ -14,6 +14,9 @@ dependencies = []       # none on purpose: standard library only
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
 
+[project.scripts]
+takeproof = "takeproof.cli:main"   # what the `takeproof` command runs
+
 [project.urls]
 Homepage = "https://mezzframe.ai"
 Repository = "https://github.com/Mezzframe/takeproof"
