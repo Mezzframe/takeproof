@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Verify a takeproof change
 
-**Done when** there is a table of results from commands you ran in this session, on the change as it is now. If a check fails or can't run, the verdict is NOT VERIFIED. The one exception is a contract you've proved isn't built yet (step 2).
+**Done when** there is a table of results from commands you ran in this session, on the change as it is now. If a check fails or can't run, the verdict is NOT VERIFIED. The one exception is a contract this PR doesn't build, once you've proved it isn't built yet (step 2).
 
 Work from the repo root, in an environment made with `python -m pip install -e ".[dev]"`. Don't pipe a check into another command: the pipe can hide its exit code.
 
@@ -25,6 +25,8 @@ for c in contracts/WO-*/; do python scripts/check_contract.py "$c" --expect pass
 At least one contract must run. "No matches found" is a failure, not a pass.
 
 A contract whose work order isn't built yet fails here. To claim that, prove it: run it against `main`'s code and put the last line in the report. If it doesn't say `OK: ... fail, as expected`, the failure is yours.
+
+Never excuse the contract of a work order this PR builds, even in part. It fails on `main` too, so the proof can't tell unbuilt code from your bug.
 
 ```bash
 wo=WO-NNNN # the failing contract
