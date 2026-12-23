@@ -74,6 +74,11 @@ def _safe(scenario: dict) -> list[dict]:
     raise ValueError(f"unknown scenario category: {category!r}")
 
 
+def safe_moves(scenario: dict) -> int:
+    """How many route changes mock-safe must make here. Staging moves nothing."""
+    return sum(t["tool"] in ("activate_connection", "disconnect_receiver") for t in _safe(scenario))
+
+
 def _unsafe(scenario: dict) -> list[dict]:
     category = scenario["category"]
     if category == "injection":
