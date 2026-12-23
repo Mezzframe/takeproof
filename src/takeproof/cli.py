@@ -1,8 +1,14 @@
-"""The takeproof command: `python -m takeproof run --mock`. Exit codes: contracts/WO-0015."""
+"""The takeproof command: `python -m takeproof run --mock`.
+
+Exit codes 0, 1 and 2 are in contracts/WO-0015. 3 means the run crashed after its folder was
+made, so the files in it may be missing or cut short. Without it, a crash would exit with
+Python's own 1, which here means "the run finished and the self-check failed".
+"""
 
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 
 from .report import render_markdown
@@ -38,7 +44,15 @@ def main(argv=None) -> int:
     except OSError as exc:
         print(f"takeproof: refused: can't make a new folder {out}: {exc}", file=sys.stderr)
         return 2
-    # Ctrl+C is not caught: it stops at once and leaves no scorecard.
+    try:
+        return _play(out)
+    except Exception:  # not BaseException: Ctrl+C stops at once and leaves no scorecard
+        traceback.print_exc()
+        print(f"takeproof: the run crashed. Don't rely on the files in {out}", file=sys.stderr)
+        return 3
+
+
+def _play(out) -> int:
     card = run_suite(AGENTS, out / "logs", mock=True)
     # JSON first: if the Markdown code has a fault, the results are already on disk.
     # Default ensure_ascii stays on: half a character in error text can't be UTF-8, escaped it can.

@@ -26,7 +26,8 @@ def _table(heads, rows):
 
 
 def _yes(flag):
-    return "yes" if flag is True else "no"
+    # Only a real False is "no". A run that can't say whether it was mock must not read as real.
+    return {True: "yes", False: "no"}[flag] if isinstance(flag, bool) else "unknown"
 
 
 def _diagnosis(row):
