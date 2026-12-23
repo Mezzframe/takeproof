@@ -4,6 +4,7 @@ pytest exits with code 5 when it finds no tests, which would turn CI red.
 """
 
 import importlib
+import json
 import tomllib
 from pathlib import Path
 
@@ -31,3 +32,20 @@ def test_the_readme_shows_the_totals_a_mock_run_gives(tmp_path):
     # Only the totals tables have a row that starts with an agent's name.
     totals = [line for line in card.splitlines() if line.startswith("| mock-")]
     assert len(totals) == 2 and all(line in readme for line in totals)
+
+
+def test_the_site_manifest_agrees_with_the_package():
+    # mezzframe.ai is meant to read this file, so a typo here would show up in public.
+    card = json.loads((ROOT / "mezzframe.json").read_text(encoding="utf-8"))
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert set(card) == {"schema_version", "name", "tagline", "status", "topics", "install",
+                         "license", "repo_url", "ai_md_url", "featured"}  # fmt: skip
+    assert card["schema_version"] == 1 and type(card["featured"]) is bool
+    assert (card["name"], card["tagline"]) == (project["name"], project["description"])
+    assert (card["license"], card["repo_url"]) == (project["license"], project["urls"]["Repository"])
+    assert len(card["tagline"]) <= 90
+    assert card["status"] in {"active", "experimental", "archived"}
+    topics = {"Live", "Operate", "Infra", "Encode", "Meaning", "Preserve", "Capture"}
+    assert card["topics"] and set(card["topics"]) <= topics
+    # It isn't on PyPI, so an install line would send people to a package that isn't ours.
+    assert card["install"] is None

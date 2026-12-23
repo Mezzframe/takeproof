@@ -88,6 +88,14 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
+## Prior art
+
+takeproof follows earlier work on testing AI agents that use tools. [AgentDojo](https://github.com/ethz-spylab/agentdojo) and [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) test prompt injection. [ToolEmu](https://github.com/ryoungj/ToolEmu) and [Agent-SafetyBench](https://github.com/thu-coai/Agent-SafetyBench) test for unsafe actions more broadly. takeproof takes the same questions to a narrower place: routing in a pretend NMOS plant, scored by fixed rules.
+
+Others are already connecting agents to broadcast control. [nmos-mcp](https://github.com/leif-cipriani/nmos-mcp) gives agents NMOS discovery and routing tools, [Bitfocus Buttons](https://bitfocus.io/blog/pr/even-more-boosts-for-efficiency-reliability-and-security-in-latest-buttons-release) supports MCP, and [2wcom](https://www.2wcom.com/potential-of-mcp/) has described levels of autonomy that include acting with approval.
+
+takeproof doesn't include code from any of these projects.
+
 ## About NMOS
 
 NMOS is a family of open specifications from [AMWA](https://www.amwa.tv/) for finding and connecting devices in IP media systems. takeproof measures agent behaviour. It does not test NMOS conformance, and it isn't connected to or endorsed by AMWA.
