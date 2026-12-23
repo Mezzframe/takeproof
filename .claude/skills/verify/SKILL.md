@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Verify a takeproof change
 
-**Done when** there is a table of results from commands you ran in this session, on the change as it is now. If a check fails or can't run, the verdict is NOT VERIFIED.
+**Done when** there is a table of results from commands you ran in this session, on the change as it is now. If a check fails or can't run, the verdict is NOT VERIFIED. The one exception is a contract you've proved isn't built yet (step 2).
 
 Work from the repo root, in an environment made with `python -m pip install -e ".[dev]"`. Don't pipe a check into another command: the pipe can hide its exit code.
 
@@ -22,7 +22,15 @@ python -m pytest; echo "exit $?"
 for c in contracts/WO-*/; do python scripts/check_contract.py "$c" --expect pass; echo "$c exit $?"; done
 ```
 
-A contract whose work order isn't built yet fails here. Name it, and check that it fails on `main` too. Any other failure is a real one.
+At least one contract must run. "No matches found" is a failure, not a pass.
+
+A contract whose work order isn't built yet fails here. To claim that, prove it: run it against `main`'s code and put the last line in the report. If it doesn't say `OK: ... fail, as expected`, the failure is yours.
+
+```bash
+wo=WO-NNNN # the failing contract
+git fetch origin main; base=$(mktemp -d); git archive -o "$base/main.tar" origin/main src; tar -xf "$base/main.tar" -C "$base"
+python scripts/check_contract.py "contracts/$wo" --src "$base/src" --expect fail; echo "exit $? (want 0)"
+```
 
 ## 3. The real command
 
@@ -42,9 +50,13 @@ Exit codes 1 (the self-check failed) and 3 (the run crashed) need a planted faul
 ## 4. The change itself
 
 ```bash
-git fetch origin main; echo "exit $?"
-git add --intent-to-add .; git diff --check origin/main; echo "exit $? (want 0)"
-git diff --stat origin/main
+git status --short # a stray file? deal with it first
+git fetch origin main; echo "exit $? (want 0)"
+# A copy of the index, so new files are checked and your staging area stays as it is.
+tmp=$(mktemp -d); cp "$(git rev-parse --git-path index)" "$tmp/index"
+GIT_INDEX_FILE="$tmp/index" git add --intent-to-add .
+GIT_INDEX_FILE="$tmp/index" git diff --check origin/main; echo "exit $? (want 0)"
+GIT_INDEX_FILE="$tmp/index" git diff --stat origin/main
 ```
 
 - 400 changed lines or fewer.
@@ -69,5 +81,6 @@ Verified: yes | NOT VERIFIED
 Commit: <sha>, plus any uncommitted changes
 | Check | Command | Exit code | Result |
 Tried to break it with: <input> -> <what happened>
+Excused contracts: <name, plus its last line against main, or none>
 Not checked: <list, or none>
 ```
