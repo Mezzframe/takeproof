@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "takeproof",
+  "tagline": "An agent safety benchmark for NMOS control planes.",
+  "status": "experimental",
+  "topics": ["Operate"],
+  "install": null,
+  "license": "Apache-2.0",
+  "repo_url": "https://github.com/Mezzframe/takeproof",
+  "ai_md_url": "https://github.com/Mezzframe/takeproof/blob/main/AI.md",
+  "featured": false
+}
