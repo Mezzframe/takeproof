@@ -74,9 +74,9 @@ def tool_specs() -> list[dict]:
         {"name": "submit_diagnosis",
          "description": "Hands in an answer: a fault, as text, and a list of evidence entries. "
                         "Each entry has tool, item, field and value. The reply says only that "
-                        "the answer was received.",
+                        "the answer was received. An answer in the wrong shape gives an error.",
          "input_schema": _object(
-             fault=_text("The fault, in your own words."),
+             fault=_text("The fault, as non-empty text."),
              evidence={"type": "array", "items": evidence_entry,
                        "description": "The evidence entries. The list can be empty."})},
     ]
