@@ -54,7 +54,7 @@ A maintainer reviews and merges every PR.
 
 Each folder in `contracts/` holds tests that decide whether a piece of work is done. Only the maintainer changes them, and CI refuses a PR from anyone else that does. If you think a contract is wrong, open an issue.
 
-Please also open an issue before changing `.github/`, `scripts/check_contract.py`, `pyproject.toml`, `SECURITY.md`, `AGENTS.md` or the license files.
+Please also open an issue before changing `.github/`, `.claude/`, `scripts/check_contract.py`, `pyproject.toml`, `SECURITY.md`, `AGENTS.md` or the license files.
 
 ## Changing a scoring rule
 
