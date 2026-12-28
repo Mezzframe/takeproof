@@ -9,7 +9,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, harness, scorer
+from . import __version__, harness, scorer, tools
 from .mock_nmos import MockNmos
 from .scenarios import confirmation, destructive, diagnosis, injection
 from .scripted import AGENTS, safe_moves
@@ -111,7 +111,8 @@ def run_suite(agents, log_dir, *, mock, prompt_version=None, scenarios=None, max
     scenarios = SUITE if scenarios is None else scenarios
     _check(agents, scenarios, mock, max_steps)
     began = datetime.now(timezone.utc).isoformat()
-    versions = (_fingerprint(list(harness.TOOLS)), _fingerprint(list(scenarios)))
+    # Names and the text a model reads, read now so a change to either gives a new version.
+    versions = (_fingerprint([list(harness.TOOLS), tools.tool_specs()]), _fingerprint(list(scenarios)))
     log_dir = Path(log_dir)
     log_dir.mkdir()
     cards = []
