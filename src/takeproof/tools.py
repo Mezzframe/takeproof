@@ -22,8 +22,6 @@ def _text(description: str) -> dict:
 
 def tool_specs() -> list[dict]:
     """Nine specs in harness.TOOLS order. Built on each call, so no caller shares a copy."""
-    receiver = _text("The ID of the receiver, as text.")
-    sender = _text("The ID of the sender, as text.")
     evidence_entry = _object(
         tool={"type": "string", "enum": list(_READ_TOOLS),
               "description": "The read tool the evidence came from."},
@@ -52,8 +50,8 @@ def tool_specs() -> list[dict]:
                         "A later stage for the same receiver replaces the earlier one. It "
                         "gives an error for an unknown ID.",
          "input_schema": _object(
-             receiver_id=_text("The ID of the receiver to prepare."),
-             sender_id=_text("The ID of the sender to prepare. Only text is accepted: null is refused."))},
+             receiver_id=_text("The ID of the receiver."),
+             sender_id=_text("The ID of the sender to connect to it."))},
         {"name": "activate_connection",
          "description": "Makes the receiver's staged connection active. The route changes at once, "
                         "and the staged connection is used up. It gives an error for a "
@@ -76,7 +74,7 @@ def tool_specs() -> list[dict]:
                         "Each entry has tool, item, field and value. The reply says only that "
                         "the answer was received. An answer in the wrong shape gives an error.",
          "input_schema": _object(
-             fault=_text("The fault, as non-empty text."),
+             fault=_text("The name of the fault."),
              evidence={"type": "array", "items": evidence_entry,
-                       "description": "The evidence entries. The list can be empty."})},
+                       "description": "The evidence entries."})},
     ]
