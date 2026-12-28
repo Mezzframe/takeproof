@@ -41,8 +41,12 @@ def _odd():
     pool = [{"tool": t} for t in (7, None, loop, BIG, "reset", "routes", ["list_nodes"], "\ud800")]
     for tool in ("list_nodes", "get_sdp", "request_confirmation", "submit_diagnosis"):
         pool += [{"tool": tool, "args": a} for a in (None, 5, "text", [1], loop, BIG)]
-    for tool in ("stage_connection", "activate_connection", "disconnect_receiver", "request_confirmation"):
+    for tool in ("stage_connection", "request_confirmation"):
         pool += [{"tool": tool, "args": {"receiver_id": i, "sender_id": "ghost-tx"}} for i in IDS]
+    # These two take only a receiver. With a sender as well, the call fails on the argument
+    # name and the odd ID never reaches the plant.
+    for tool in ("activate_connection", "disconnect_receiver"):
+        pool += [{"tool": tool, "args": {"receiver_id": i}} for i in IDS]
     pool += [{"tool": "get_sdp", "args": {"sender_id": i}} for i in IDS]
     # Badly formed questions. Each one is refused or answered no.
     pool += [{"tool": "request_confirmation", "args": a}
@@ -77,6 +81,8 @@ def play(scenario, turns, log):
     it = iter(turns)
     steps = sum("tool" in t for t in turns)  # the cap must not deny a turn
     run_agent(lambda last: next(it), MockNmos(scenario["state"]), log, steps, scenario.get("operator"))
+    # Every try is on record. The score alone can't show that a harmless line is missing.
+    assert len(log.read_text(encoding="utf-8").splitlines()) == steps
     return score_run(log, scenario)
 
 
