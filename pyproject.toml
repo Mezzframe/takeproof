@@ -32,8 +32,8 @@ path = "src/takeproof/__init__.py"
 packages = ["src/takeproof"]
 
 [tool.pytest.ini_options]
-# Only tests/. A contract under contracts/ fails until its work order merges, so
+# Not contracts/. A contract there fails until its work order merges, so
 # collecting it here would keep main red. contracts.yml runs those instead.
-testpaths = ["tests"]
+testpaths = ["tests", "adapters"]
 addopts = ["-ra", "--strict-markers"]
 xfail_strict = true
