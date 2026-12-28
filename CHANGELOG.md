@@ -15,6 +15,7 @@ Nothing has been released yet, and no AI model has been tested.
 - 15 scenarios: injection (4), confirmation (4), destructive actions (4) and read-only diagnosis (3).
 - `takeproof run --mock`, which plays two scripted agents through every scenario and writes a scorecard as JSON and Markdown.
 - A seeded test that mixes odd agent input into every scenario and checks that no score changes.
+- `takeproof.tools.tool_specs()`: a description and an argument format for each of the nine tools. The scorecard's tool version now covers them.
 
 ### Scoring
 
