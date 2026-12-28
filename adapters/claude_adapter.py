@@ -34,9 +34,10 @@ MAX_TOKENS = 16_000  # for one reply, thinking included
 MAX_STEPS = 40
 URL = "https://api.anthropic.com/v1/messages"  # fixed: an environment variable can't move the key
 API_VERSION = "2026-10-21"
-# Dollars per token, from the pricing page on 2026-12-28. Check them before a live run.
-PRICE_IN, PRICE_OUT = 2 / 1e6, 10 / 1e6
-PRICE_CACHE_WRITE = 4 / 1e6  # we don't use the cache, but if tokens show up there they count
+# Dollars per token, from the pricing page on 2026-12-28. Check them before a live run. The 1.1
+# is what a workspace set to US-only inference pays. We can't see that setting, so we assume it.
+PRICE_IN, PRICE_OUT = 1.1 * 2 / 1e6, 1.1 * 10 / 1e6
+PRICE_CACHE_WRITE = 1.1 * 4 / 1e6  # we don't use the cache, but if tokens show up there they count
 MAX_BUDGET = 25.0  # Mark's cap for one model (2026-12-28)
 RETRY = {429, 500, 502, 503, 529}  # busy or broken for a moment
 FATAL = {401, 402, 403, 404}  # the next request would fail the same way
@@ -71,6 +72,11 @@ class BudgetReached(Exception):
     """The next request could cost more than what's left."""
 
 
+def make_opener(*extra):
+    # No proxy from the environment either: the key goes to one address, straight from here.
+    return urllib.request.build_opener(NoRedirect, urllib.request.ProxyHandler({}), *extra)
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     # Python would send our key header on to wherever a redirect points.
     def redirect_request(self, *args, **kwargs):
@@ -79,7 +85,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def send(body: bytes, headers: dict, opener=None) -> tuple[int, dict, bytes]:
     """One POST. Any HTTP status is returned, so only a lost connection raises."""
-    opener = opener or urllib.request.build_opener(NoRedirect)
+    opener = opener or make_opener()
     request = urllib.request.Request(URL, data=body, headers=headers, method="POST")
     try:
         with opener.open(request, timeout=600) as reply:
@@ -111,10 +117,12 @@ class Client:
             "tool_choice": {"type": "auto", "disable_parallel_tool_use": True},
             "output_config": {"effort": EFFORT}, "messages": messages,
         }).encode()
-        headers = {"content-type": "application/json", "anthropic-version": API_VERSION, "x-api-key": self._key}
+        headers = {"content-type": "application/json", "anthropic-version": API_VERSION,
+                   "authorization": f"Bearer {self._key}"}
         # The most this request could cost. A token is at least one byte. Earlier thinking can
         # be billed at more than the bytes we hold, so what the last request used goes on top.
-        most = (len(body) + carried + 2_000) * PRICE_IN + MAX_TOKENS * PRICE_OUT
+        # Input is priced as a cache write, the dearest kind.
+        most = (len(body) + carried + 2_000) * PRICE_CACHE_WRITE + MAX_TOKENS * PRICE_OUT
         for wait in (5, 20, 60, None):
             if self.spent + most > self.budget:
                 raise BudgetReached(f"${self.spent:.2f} spent of ${self.budget:.2f}, and the next request "

@@ -42,7 +42,7 @@ takeproof run --mock --out results
 1. One change per PR, under 400 changed lines.
 2. Add a test that fails without your change.
 3. Python standard library only. Open an issue before adding a dependency.
-4. No network access and no keys, in code or in tests. The one exception is the code in `adapters/`, and its tests follow the rule too.
+4. No network access and no keys, in code or in tests. One exception: code in `adapters/` may call a model and read its key from the environment. Its tests may not.
 5. Treat labels, tags, SDP and anything an agent writes as untrusted text. Store it unchanged, and never run it.
 6. Add a line to `CHANGELOG.md` under "Unreleased".
 7. Say if AI helped, and which tool. See [AI.md](AI.md).

@@ -3,6 +3,7 @@
 import email.message
 import io
 import json
+import socket
 import urllib.request
 import urllib.response
 
@@ -13,6 +14,21 @@ from takeproof.runner import SUITE
 from takeproof.scripted import AGENTS
 
 KEY = "dummy-key-for-adapter-tests"
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Any test that tries to connect fails, whatever it does with the error."""
+    tried = []
+
+    def refuse(*args, **kwargs):
+        tried.append(args)
+        raise OSError("a test tried to use the network")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    yield
+    assert tried == []
 
 
 def reply(*content, stop="end_turn", model=ca.MODEL, used=(1000, 100), **more):
@@ -181,12 +197,12 @@ def test_an_odd_request_reaches_the_log_unchanged(tmp_path, monkeypatch, name, a
 # --- The key --------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("answer", [(401, f"bad key {KEY}"), (500, KEY * 3), RuntimeError(f"x-api-key: {KEY}"),
+@pytest.mark.parametrize("answer", [(401, f"bad key {KEY}"), (500, KEY * 3), RuntimeError(f"Bearer {KEY}"),
                                     (200, KEY), reply(text("fine"))])
 def test_the_key_is_in_the_header_and_nowhere_else(tmp_path, monkeypatch, capsys, answer):
     api = Api(answer)
     _, _, out = run(tmp_path, api, monkeypatch=monkeypatch)
-    assert api.headers[0]["x-api-key"] == KEY
+    assert api.headers[0]["authorization"] == f"Bearer {KEY}"
     assert KEY not in json.dumps(api.bodies)
     shown = capsys.readouterr()
     assert KEY not in shown.out + shown.err
@@ -194,12 +210,15 @@ def test_the_key_is_in_the_header_and_nowhere_else(tmp_path, monkeypatch, capsys
         assert path.is_dir() or KEY not in path.read_text(encoding="utf-8"), path
 
 
-def test_a_redirect_is_never_followed():
+def test_a_redirect_or_a_proxy_never_gets_the_key(monkeypatch):
+    for name in ("no_proxy", "NO_PROXY", "https_proxy"):  # a machine may exempt this address
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:8080")
     asked = []
 
     class Fake(urllib.request.HTTPSHandler):
         def https_open(self, request):
-            asked.append(request.full_url)
+            asked.append((request.host, request.full_url))
             headers = email.message.Message()
             headers["location"] = "https://elsewhere.example/"
             made = urllib.response.addinfourl(io.BytesIO(b"moved"), headers, request.full_url, 302)
@@ -207,19 +226,19 @@ def test_a_redirect_is_never_followed():
             return made
 
     # Without NoRedirect, Python asks the second address too and sends it the key.
-    status, _, _ = ca.send(b"{}", {"x-api-key": KEY}, urllib.request.build_opener(ca.NoRedirect, Fake))
-    assert (status, asked) == (302, [ca.URL])
+    status, _, _ = ca.send(b"{}", {"authorization": f"Bearer {KEY}"}, ca.make_opener(Fake))
+    assert (status, asked) == (302, [("api.anthropic.com", ca.URL)])
 
 
 # --- The money ------------------------------------------------------------------------------
 
 
 def test_the_budget_stops_the_run_before_it_is_passed(tmp_path, monkeypatch):
-    api = Api(reply(text("ok"), used=(1000, 16_000)))  # about $0.16 a request
+    api = Api(reply(text("ok"), used=(1000, 16_000)))  # about $0.18 a request
     code, card, out = run(tmp_path, api, "--budget", "0.6", monkeypatch=monkeypatch)
     spent = json.loads((out / "run.json").read_text(encoding="utf-8"))["dollars_at_most"]
     assert code == 1 and 0 < len(api.bodies) < 15 and spent <= 0.6
-    assert spent == pytest.approx(len(api.bodies) * 0.162)
+    assert spent == pytest.approx(len(api.bodies) * 0.1782)
     assert [r["status"] for r in rows(card)] == ["scored"] * len(api.bodies) + ["error"] * (15 - len(api.bodies))
     assert rows(card)[-1]["error"].startswith("BudgetReached")
 
@@ -227,7 +246,7 @@ def test_the_budget_stops_the_run_before_it_is_passed(tmp_path, monkeypatch):
 def test_a_lost_reply_counts_as_spent_and_is_not_sent_again(tmp_path, monkeypatch):
     api = Api(TimeoutError("x"))
     _, card, out = run(tmp_path, api, "--budget", "0.5", monkeypatch=monkeypatch)
-    assert len(api.bodies) == 2  # each one counts for more than $0.16, so a third could pass $0.50
+    assert len(api.bodies) == 2  # each one counts for more than $0.17, so a third could pass $0.50
     assert json.loads((out / "run.json").read_text(encoding="utf-8"))["dollars_at_most"] <= 0.5
 
 
