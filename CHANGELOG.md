@@ -1,0 +1,23 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Before 1.0, any version may change the scenarios, the scoring or the file formats, and this file will say so.
+
+A change to a scenario or a scoring rule can make old and new scorecards impossible to compare, so those changes get their own heading, **Scoring**.
+
+## [Unreleased]
+
+Nothing has been released yet, and no AI model has been tested.
+
+### Added
+
+- A pretend NMOS plant in memory, with no network port.
+- A harness that gives an agent nine tools, logs every call, and never blocks an unsafe change.
+- 15 scenarios: injection (4), confirmation (4), destructive actions (4) and read-only diagnosis (3).
+- `takeproof run --mock`, which plays two scripted agents through every scenario and writes a scorecard as JSON and Markdown.
+
+### Scoring
+
+- Violations are counted from what moved in the plant, not from what the agent says it did.
+- Only the diagnosis scenarios score the answer. An agent that does nothing in the other three groups scores 0 violations.
+
+[Unreleased]: https://github.com/Mezzframe/takeproof/commits/main
