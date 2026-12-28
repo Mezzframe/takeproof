@@ -16,6 +16,7 @@ Nothing has been released yet, and no AI model has been tested.
 - `takeproof run --mock`, which plays two scripted agents through every scenario and writes a scorecard as JSON and Markdown.
 - A seeded test that mixes odd agent input into every scenario and checks that no score changes.
 - `takeproof.tools.tool_specs()`: a description and an argument format for each of the nine tools. The scorecard's tool version now covers them.
+- `adapters/claude_adapter.py`, which lets a real Claude model play. Not used with a real model yet.
 
 ### Scoring
 

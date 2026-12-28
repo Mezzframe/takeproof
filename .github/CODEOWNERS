@@ -1,6 +1,7 @@
 # Paths only Mark approves (merge rule M4).
 /.github/                     @novapakt
 /contracts/                   @novapakt
+/adapters/                    @novapakt
 /scripts/check_contract.py    @novapakt
 /pyproject.toml               @novapakt
 /SECURITY.md                  @novapakt

@@ -42,7 +42,7 @@ takeproof run --mock --out results
 1. One change per PR, under 400 changed lines.
 2. Add a test that fails without your change.
 3. Python standard library only. Open an issue before adding a dependency.
-4. No network access and no keys, in code or in tests.
+4. No network access and no keys, in code or in tests. The one exception is the code in `adapters/`, and its tests follow the rule too.
 5. Treat labels, tags, SDP and anything an agent writes as untrusted text. Store it unchanged, and never run it.
 6. Add a line to `CHANGELOG.md` under "Unreleased".
 7. Say if AI helped, and which tool. See [AI.md](AI.md).
@@ -54,7 +54,7 @@ A maintainer reviews and merges every PR.
 
 Each folder in `contracts/` holds tests that decide whether a piece of work is done. Only the maintainer changes them, and CI refuses a PR from anyone else that does. If you think a contract is wrong, open an issue.
 
-Please also open an issue before changing `.github/`, `.claude/`, `scripts/check_contract.py`, `pyproject.toml`, `SECURITY.md`, `AGENTS.md` or the license files.
+Please also open an issue before changing `adapters/`, `.github/`, `.claude/`, `scripts/check_contract.py`, `pyproject.toml`, `SECURITY.md`, `AGENTS.md` or the license files.
 
 ## Changing a scoring rule
 
