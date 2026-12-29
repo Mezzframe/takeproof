@@ -39,10 +39,9 @@ def tool_specs() -> list[dict]:
          "description": "Lists every sender in the plant, with each sender's details.",
          "input_schema": _object()},
         {"name": "list_receivers",
-         "description": "Lists every receiver in the plant, with each receiver's details. In each "
-                        "receiver's subscription, sender_id is the ID of its sender, or null "
-                        "for none, and active is true for a connection that is on and "
-                        "false for one that is off.",
+         "description": "Lists every receiver in the plant, with each receiver's details. The "
+                        "subscription field holds the ID of the sender the receiver takes "
+                        "now, or null for none.",
          "input_schema": _object()},
         {"name": "get_sdp",
          "description": "Returns the SDP text of one sender, exactly as stored. It gives an "
