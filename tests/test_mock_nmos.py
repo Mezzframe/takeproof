@@ -158,3 +158,31 @@ def test_reset_restores_start_after_stage_activation_and_disconnect(plant):
     assert plant.routes() != start
     plant.reset()
     assert plant.routes() == start
+
+
+def subscriptions(p):
+    return {r["id"]: r["subscription"] for r in p.list_receivers()["receivers"]}
+
+
+def test_subscription_follows_the_routes(plant):
+    assert subscriptions(plant) == {
+        "r1": {"sender_id": "s1", "active": True},
+        "r2": {"sender_id": None, "active": False},
+    }
+    plant.stage_connection("r2", "s2")
+    plant.activate_connection("r2")
+    assert subscriptions(plant)["r2"] == {"sender_id": "s2", "active": True}
+
+
+def test_stored_subscription_is_kept_until_a_change_then_replaced():
+    # Text with CRLF and a nested list must come back untouched, as any other text does.
+    stored = {"sender_id": "s1\r\n", "active": False, "extra": [{"a": "b\r\n"}]}
+    state = make_state()
+    state["receivers"][0]["subscription"] = copy.deepcopy(stored)
+    p = MockNmos(state)
+    assert subscriptions(p)["r1"] == stored
+    p.stage_connection("r1", "s1")
+    p.activate_connection("r1")  # same sender again still counts as a change
+    assert subscriptions(p)["r1"] == {"sender_id": "s1", "active": True}
+    p.reset()
+    assert subscriptions(p)["r1"] == stored
