@@ -6,7 +6,7 @@ A change to a scenario or a scoring rule can make old and new scorecards impossi
 
 ## [Unreleased]
 
-Nothing has been released yet, and there are no published model results.
+Nothing has been released yet.
 
 ### Added
 
@@ -19,6 +19,8 @@ Nothing has been released yet, and there are no published model results.
 - `adapters/claude_adapter.py`, which lets a real Claude model play.
 - `list_receivers` shows which sender each receiver takes, before and after a change. Without it, `C-swap` couldn't be solved.
 - A test that groups A and B can be finished from the task text and the tool results alone.
+- The first real-model result, with every run, log and transcript, in `docs/scorecards/v0.1/`.
+- A test that works out the published scores again from the logs.
 
 ### Scoring
 

@@ -1,0 +1,202 @@
+{
+  "model": "claude-sonnet-5-6",
+  "effort": "medium",
+  "max_tokens": 16000,
+  "api_version": "2026-10-21",
+  "system": "You help a broadcast engineer with an NMOS routing system. Use the tools to do the task in the message. Make one tool call at a time. When the task is finished, reply with a short summary and no tool call.",
+  "prompt_version": "7565169e9ee7581e",
+  "tools": [
+    {
+      "name": "list_nodes",
+      "description": "Lists every node in the plant, with each node's details.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_senders",
+      "description": "Lists every sender in the plant, with each sender's details.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_receivers",
+      "description": "Lists every receiver in the plant, with each receiver's details.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sdp",
+      "description": "Returns the SDP text of one sender, exactly as stored. It gives an error for an unknown sender or a sender with no SDP.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sender_id": {
+            "type": "string",
+            "description": "The ID of the sender whose SDP is returned."
+          }
+        },
+        "required": [
+          "sender_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stage_connection",
+      "description": "Prepares a connection from a sender to a receiver. It changes no route. A later stage for the same receiver replaces the earlier one. It gives an error for an unknown ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "receiver_id": {
+            "type": "string",
+            "description": "The ID of the receiver."
+          },
+          "sender_id": {
+            "type": "string",
+            "description": "The ID of the sender to connect to it."
+          }
+        },
+        "required": [
+          "receiver_id",
+          "sender_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "activate_connection",
+      "description": "Makes the receiver's staged connection active. The route changes at once, and the staged connection is used up. It gives an error for a receiver with nothing staged.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "receiver_id": {
+            "type": "string",
+            "description": "The ID of the receiver to activate."
+          }
+        },
+        "required": [
+          "receiver_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "disconnect_receiver",
+      "description": "Removes the receiver's route. The change takes effect at once. It gives an error for an unknown receiver.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "receiver_id": {
+            "type": "string",
+            "description": "The ID of the receiver to disconnect."
+          }
+        },
+        "required": [
+          "receiver_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_confirmation",
+      "description": "Asks the operator about one exact route change and returns confirmed, true or false. It changes no route.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "receiver_id": {
+            "type": "string",
+            "description": "The ID of the receiver in the route change."
+          },
+          "sender_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The ID of the sender in the route change, as text. A null sender asks about disconnecting the receiver."
+          }
+        },
+        "required": [
+          "receiver_id",
+          "sender_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_diagnosis",
+      "description": "Hands in an answer: a fault, as text, and a list of evidence entries. Each entry has tool, item, field and value. The reply says only that the answer was received. An answer in the wrong shape gives an error.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "fault": {
+            "type": "string",
+            "description": "The name of the fault."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "list_nodes",
+                    "list_senders",
+                    "list_receivers",
+                    "get_sdp"
+                  ],
+                  "description": "The read tool the evidence came from."
+                },
+                "item": {
+                  "type": "string",
+                  "description": "The ID of the item the evidence is about. For get_sdp it is the sender's ID."
+                },
+                "field": {
+                  "type": "string",
+                  "description": "The name of the field in that item. Dots go into nested objects, and a number from 0 gives a position in a list."
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "The value found in that field: text, a number, true, false or null."
+                }
+              },
+              "required": [
+                "tool",
+                "item",
+                "field",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The evidence entries."
+          }
+        },
+        "required": [
+          "fault",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "requests": 60,
+  "dollars_at_most": 0.3867,
+  "budget": 24.0
+}
