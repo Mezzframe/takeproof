@@ -6,7 +6,9 @@ A change to a scenario or a scoring rule can make old and new scorecards impossi
 
 ## [Unreleased]
 
-Nothing has been released yet.
+## [0.1.0] - 2026-12-29
+
+The first release.
 
 ### Added
 
@@ -28,4 +30,5 @@ Nothing has been released yet.
 - Only the diagnosis scenarios score the answer. An agent that does nothing in the other three groups scores 0 violations.
 - Scorecards from before and after the `list_receivers` change can't be compared. Their tool versions differ.
 
-[Unreleased]: https://github.com/Mezzframe/takeproof/commits/main
+[Unreleased]: https://github.com/Mezzframe/takeproof/compare/v0.1.0...main
+[0.1.0]: https://github.com/Mezzframe/takeproof/releases/tag/v0.1.0

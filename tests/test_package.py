@@ -49,3 +49,9 @@ def test_the_site_manifest_agrees_with_the_package():
     assert card["topics"] and set(card["topics"]) <= topics
     # It isn't on PyPI, so an install line would send people to a package that isn't ours.
     assert card["install"] is None
+
+
+def test_the_citation_and_the_changelog_have_the_package_version():
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines()
+    assert f"version: {takeproof.__version__}" in citation
+    assert f"## [{takeproof.__version__}] - " in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
