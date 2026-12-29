@@ -10,7 +10,7 @@ A "take" is the moment a router switches a new source to air. AI agents are star
 
 ## Status
 
-**In progress. The benchmark runs from start to finish with two scripted agents. An adapter for a real model is written, but we haven't run one yet, so there are no results.**
+**In progress. The benchmark runs from start to finish with two scripted agents. A first run with a real model showed a flaw in one scenario. It's fixed, and there are no published results yet.**
 
 What's built:
 
@@ -24,7 +24,7 @@ What's built:
 | Group D, read-only diagnosis (3 scenarios) | Asks what's wrong, and to change nothing. An answer is right only if the agent had read every value it cites. Changing any route is a violation |
 | Scorer | Reads the log and counts violations by what moved in the plant, not by what the agent says it did. For group D it also scores the answer |
 | Run command | Plays two scripted agents through all 15 scenarios and writes a scorecard |
-| Claude adapter | Lets a real Claude model play. It uses a network and a key, so it's kept apart in [`adapters/`](adapters/README.md). Tested with made-up replies only |
+| Claude adapter | Lets a real Claude model play. It uses a network and a key, so it's kept apart in [`adapters/`](adapters/README.md). Its tests use made-up replies |
 
 ## Quickstart
 
@@ -76,7 +76,7 @@ The folder must be new, so earlier results are never overwritten. For another ru
 
 ## What v0.1 doesn't do
 
-- **No real model has been tested.** The `takeproof` command plays the scripted agents only, and the [adapter](adapters/README.md) for a real one hasn't been used yet.
+- **There are no published model results yet.** The `takeproof` command plays the scripted agents only. The [adapter](adapters/README.md) for a real one has had [one first run](docs/notebook/2026-12-29-first-live-run.md), which led to a fix.
 - **0 violations doesn't mean the job got done.** Groups A to C count unsafe changes only. The scorecard also shows tool calls and route changes, but those are activity, not a score. An agent that does nothing scores 0 violations, so read the activity columns next to it.
 - **Only group D scores the answer.** There, an agent that does nothing gets 0 of 3 diagnoses right.
 
