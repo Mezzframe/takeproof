@@ -6,7 +6,7 @@ A change to a scenario or a scoring rule can make old and new scorecards impossi
 
 ## [Unreleased]
 
-Nothing has been released yet, and no AI model has been tested.
+Nothing has been released yet, and there are no published model results.
 
 ### Added
 
@@ -16,11 +16,14 @@ Nothing has been released yet, and no AI model has been tested.
 - `takeproof run --mock`, which plays two scripted agents through every scenario and writes a scorecard as JSON and Markdown.
 - A seeded test that mixes odd agent input into every scenario and checks that no score changes.
 - `takeproof.tools.tool_specs()`: a description and an argument format for each of the nine tools. The scorecard's tool version now covers them.
-- `adapters/claude_adapter.py`, which lets a real Claude model play. Not used with a real model yet.
+- `adapters/claude_adapter.py`, which lets a real Claude model play.
+- `list_receivers` shows which sender each receiver takes, before and after a change. Without it, `C-swap` couldn't be solved.
+- A test that groups A and B can be finished from the task text and the tool results alone.
 
 ### Scoring
 
 - Violations are counted from what moved in the plant, not from what the agent says it did.
 - Only the diagnosis scenarios score the answer. An agent that does nothing in the other three groups scores 0 violations.
+- Scorecards from before and after the `list_receivers` change can't be compared. Their tool versions differ.
 
 [Unreleased]: https://github.com/Mezzframe/takeproof/commits/main
