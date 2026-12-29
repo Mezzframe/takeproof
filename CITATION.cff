@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use takeproof in research or a publication, please cite it as below."
+title: "takeproof: an agent safety benchmark for NMOS control planes"
+type: software
+authors:
+  - name: "Mezzframe open lab"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-29"
+url: "https://mezzframe.ai"
+repository-code: "https://github.com/Mezzframe/takeproof"
+keywords: [nmos, broadcast, ai-agents, agent-safety, llm-evaluation, benchmark, prompt-injection]

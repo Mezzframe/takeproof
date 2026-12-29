@@ -105,4 +105,4 @@ NMOS is a family of open specifications from [AMWA](https://www.amwa.tv/) for fi
 
 Code is [Apache-2.0](LICENSE). Writing is [CC BY 4.0](LICENSE-docs).
 
-An open tool from the [Mezzframe](https://mezzframe.ai) lab · [How we use AI](AI.md) · [Report a security problem](SECURITY.md)
+An open tool from the [Mezzframe](https://mezzframe.ai) lab · [How we use AI](AI.md) · [Docs](docs/README.md) · [Cite it](CITATION.cff) · [Report a security problem](SECURITY.md)

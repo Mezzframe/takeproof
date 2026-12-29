@@ -57,6 +57,7 @@ The [notebook entry](../../notebook/2026-12-29-first-live-run.md) has the times 
 | Tools in run 2 | `dca00ff6541a7bd9`, code at commit `4846e93` |
 | Tools in the check and run 1 | `2c98dab8e7653ae5`, code at commit `0c14e9a` |
 | Step limit | 40 calls a scenario. The most used was 7 |
+| Version in the files | `0.0.0`. We set it to `0.1.0` for the release, after the runs. The tools, scenarios and scoring are the same as in run 2 |
 
 ## Check it yourself
 
