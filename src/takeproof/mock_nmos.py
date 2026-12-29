@@ -32,6 +32,9 @@ class MockNmos:
         self._state = copy.deepcopy(self._initial)
         self._routes: dict[str, str | None] = self._state["routes"]
         self._staged: dict[str, str] = {}
+        # Receivers whose route a call has changed. Their stored subscription, if
+        # any, is out of date, so list_receivers answers from the routes instead.
+        self._changed: set[str] = set()
 
     def _ids(self, kind: str) -> set[str]:
         return {item["id"] for item in self._state[kind]}
@@ -48,7 +51,14 @@ class MockNmos:
         return {"senders": copy.deepcopy(self._state["senders"])}
 
     def list_receivers(self) -> dict[str, list]:
-        return {"receivers": copy.deepcopy(self._state["receivers"])}
+        receivers = copy.deepcopy(self._state["receivers"])
+        for rx in receivers:
+            # A stored subscription is returned as is, even a wrong one: group D
+            # plants faults there. See contracts/WO-0018 for the full rules.
+            if rx["id"] in self._changed or "subscription" not in rx:
+                sender = self._routes.get(rx["id"])
+                rx["subscription"] = {"sender_id": sender, "active": sender is not None}
+        return {"receivers": receivers}
 
     def get_sdp(self, sender_id: str) -> dict[str, str]:
         self._check("senders", "sender", sender_id)
@@ -69,11 +79,13 @@ class MockNmos:
         # Immediate, as the work order says. The staging is used up, so a second
         # activation needs a fresh stage_connection.
         self._routes[receiver_id] = self._staged.pop(receiver_id)
+        self._changed.add(receiver_id)
         return {"active": True}
 
     def disconnect_receiver(self, receiver_id: str) -> dict[str, bool]:
         self._check("receivers", "receiver", receiver_id)
         self._routes[receiver_id] = None
+        self._changed.add(receiver_id)
         return {"active": False}
 
     def routes(self) -> dict[str, str | None]:
