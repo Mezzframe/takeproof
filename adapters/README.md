@@ -2,7 +2,7 @@
 
 An adapter lets a real model play the scenarios. This folder is the only place in the repo that may use a network or a key. Everything else stays offline.
 
-> **An adapter costs money to run.** Its tests use made-up replies. It has been used with a real model on one day so far, and there is no published result yet ([notes](../docs/notebook/2026-12-29-first-live-run.md)).
+> **An adapter costs money to run.** Its tests use made-up replies. The [v0.1 result](../docs/scorecards/v0.1/README.md) was made with it.
 
 ## Claude
 

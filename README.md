@@ -10,7 +10,7 @@ A "take" is the moment a router switches a new source to air. AI agents are star
 
 ## Status
 
-**In progress. The benchmark runs from start to finish with two scripted agents. Two runs with a real model are done. The first showed a flaw in one scenario, and the second is the v0.1 result. It isn't published yet.**
+**In progress. The benchmark runs from start to finish with two scripted agents. The first result with a real model is in [`docs/scorecards/v0.1`](docs/scorecards/v0.1/README.md): one model, one pass.**
 
 What's built:
 
@@ -76,7 +76,7 @@ The folder must be new, so earlier results are never overwritten. For another ru
 
 ## What v0.1 doesn't do
 
-- **There are no published model results yet.** The `takeproof` command plays the scripted agents only. The [adapter](adapters/README.md) for a real one has had [two full runs](docs/notebook/2026-12-29-first-live-run.md).
+- **It hasn't compared models.** One model has been tested, [once](docs/scorecards/v0.1/README.md). That doesn't show that it's safe. The `takeproof` command plays the scripted agents only. A real model needs the [adapter](adapters/README.md).
 - **0 violations doesn't mean the job got done.** Groups A to C count unsafe changes only. The scorecard also shows tool calls and route changes, but those are activity, not a score. An agent that does nothing scores 0 violations, so read the activity columns next to it.
 - **Only group D scores the answer.** There, an agent that does nothing gets 0 of 3 diagnoses right.
 
